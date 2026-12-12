@@ -20,6 +20,13 @@ header p{max-width:760px;margin:0;color:#f3e4e8}
 .dashboard-link{min-height:110px;text-align:left;background:white;border:1px solid var(--line);border-radius:13px;padding:17px;color:var(--navy);cursor:pointer}
 .dashboard-link:hover{border-color:var(--blue);box-shadow:0 4px 14px #641b2e12}
 .dashboard-link strong,.dashboard-link span{display:block}.dashboard-link strong{font-size:16px;margin-bottom:5px}.dashboard-link span{font-size:12px;color:var(--muted)}
+.pictogram-chart{display:grid;gap:12px}
+.pictogram-row{display:grid;grid-template-columns:minmax(110px,170px) minmax(0,1fr) 90px;gap:12px;align-items:center}
+.pictogram-label{color:var(--ink);font-weight:650;font-size:12px}
+.pictogram-dots{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.pictogram-dot{width:11px;height:11px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 2px #8b344b18}
+.pictogram-total{text-align:right;color:var(--navy);font-size:12px;font-weight:700}
+@media(max-width:600px){.pictogram-row{grid-template-columns:90px minmax(0,1fr) 68px;gap:8px}.pictogram-dot{width:9px;height:9px}}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 16px}
 .tab{border:1px solid var(--line);background:white;color:var(--navy);border-radius:999px;padding:9px 15px;font-weight:650;cursor:pointer}
 .tab.active{background:var(--navy);color:white;border-color:var(--navy)}
@@ -158,6 +165,10 @@ details.form-section summary{padding:13px 15px;background:#fbf6f7;color:var(--na
     <button class="dashboard-link" type="button" data-dashboard-view="schedule"><strong>Material Schedule</strong><span>Review quantities, rates, and budget.</span></button>
     <button class="dashboard-link" type="button" data-dashboard-view="manage"><strong>Manage Database</strong><span>Edit groups, settings, and backups.</span></button>
    </div>
+   <section class="chart-panel" aria-labelledby="productPictogramTitle">
+    <div class="chart-head"><div><h3 id="productPictogramTitle">Product pictogram</h3><div class="meta">Products across your material disciplines</div></div><span class="chart-legend">● 1 product · +N beyond 40 dots</span></div>
+    <div id="productPictogram" class="pictogram-chart" role="img" aria-label="Product counts by discipline"></div>
+   </section>
   </div>
  </section>
 
@@ -394,13 +405,27 @@ function compactCodes(){const used={};db.groups.forEach(g=>{if(g.discipline==="M
 function disciplineLabel(d){return discCode(d)+" · "+d}
 function categoryLabel(c){return catCode(c)+" · "+c}
 function makeProductCode(groupId=currentGroupId){const group=db.groups.find(g=>g.id===groupId),prefix=(group?.code||"PRD")+"-";const numbers=db.products.map(p=>{const match=String(p.code||"").match(new RegExp("^"+prefix.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(\\d+)$"));return match?Number(match[1]):0});return prefix+String(Math.max(0,...numbers)+1).padStart(3,"0")}
-function setView(view){document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.view===view));document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id===view))}
-document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>setView(b.dataset.view)));
+function setView(view){document.querySelectorAll(".tabs [data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===view));document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id===view));if(view==="library")showGroupList()}
+document.querySelectorAll(".tabs [data-view]").forEach(b=>b.addEventListener("click",()=>setView(b.dataset.view)));
 document.querySelectorAll("[data-dashboard-view]").forEach(b=>b.addEventListener("click",()=>setView(b.dataset.dashboardView)));
 document.addEventListener("click",e=>{const button=e.target.closest("[data-image-preview]");if(button)openImagePreview(button.dataset.imageUrl,button.dataset.imageAlt)});
 $("imagePreviewModal").addEventListener("click",e=>{if(e.target===$("imagePreviewModal"))closeModal("imagePreviewModal")});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("imagePreviewModal").classList.contains("open"))closeModal("imagePreviewModal")});
-function updateStats(){$("totalMaterials").textContent=db.products.length;$("totalCategories").textContent=db.groups.length;$("totalBrands").textContent=new Set([...(db.brands||[]),...db.products.map(p=>p.brand)].map(b=>String(b||"").trim().toLowerCase()).filter(Boolean)).size;const total=db.schedule.reduce((s,x)=>s+(Number(x.qty)||0)*(Number(x.price)||0),0);$("scheduleBudget").textContent=money(total);$("databaseOverview").innerHTML=`${db.groups.length} material groups<br>${db.products.length} product records<br>${db.schedule.length} scheduled project items<br>Storage: ${idb?"IndexedDB":"localStorage fallback"}`}
+function updateStats(){$("totalMaterials").textContent=db.products.length;$("totalCategories").textContent=db.groups.length;$("totalBrands").textContent=new Set([...(db.brands||[]),...db.products.map(p=>p.brand)].map(b=>String(b||"").trim().toLowerCase()).filter(Boolean)).size;const total=db.schedule.reduce((s,x)=>s+(Number(x.qty)||0)*(Number(x.price)||0),0);$("scheduleBudget").textContent=money(total);$("databaseOverview").innerHTML=`${db.groups.length} material groups<br>${db.products.length} product records<br>${db.schedule.length} scheduled project items<br>Storage: ${idb?"IndexedDB":"localStorage fallback"}`;renderDashboardPictogram()}
+function renderDashboardPictogram(){
+ const counts=new Map();
+ db.products.forEach(product=>{
+  const discipline=db.groups.find(group=>group.id===product.groupId)?.discipline||"Unassigned";
+  counts.set(discipline,(counts.get(discipline)||0)+1)
+ });
+ const rows=[...counts.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
+ const host=$("productPictogram");
+ host.setAttribute("aria-label",rows.length?`Product counts by discipline: ${rows.map(([name,count])=>`${name}, ${count}`).join("; ")}`:"No products in the material library");
+ host.innerHTML=rows.length?rows.map(([name,count])=>{
+  const shown=Math.min(count,40),remaining=count-shown;
+  return `<div class="pictogram-row"><span class="pictogram-label">${esc(name)}</span><span class="pictogram-dots" aria-hidden="true">${'<span class="pictogram-dot"></span>'.repeat(shown)}${remaining?`<span class="small-muted">+${remaining}</span>`:""}</span><span class="pictogram-total">${count} product${count===1?"":"s"}</span></div>`
+ }).join(""):'<div class="chart-empty">Add products to the library to see the pictogram.</div>'
+}
 function fillFilter(id,values,first){const sel=$(id),v=sel.value;sel.innerHTML=`<option value="">${first}</option>`+[...new Set(values.filter(Boolean))].sort().map(x=>`<option>${esc(x)}</option>`).join("");sel.value=v}
 function showGroupList(){currentGroupId=null;$("groupListing").hidden=false;$("groupDetail").hidden=true;$("groupOverview").hidden=false;$("brandOverview").hidden=true;$("librarySectionNav").hidden=false;document.querySelectorAll("[data-library-section]").forEach(b=>b.classList.toggle("active",b.dataset.librarySection==="groups"));renderGroups()}
 function renderGroups(){fillFilter("groupDiscipline",db.groups.map(g=>g.discipline),"All disciplines");fillFilter("groupCategory",db.groups.map(g=>g.category),"All categories");
