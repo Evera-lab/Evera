@@ -16,6 +16,10 @@ header p{max-width:760px;margin:0;color:#f3e4e8}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:-2px}
 .stat,.panel,.material{background:var(--white);border:1px solid var(--line);border-radius:13px}
 .stat{padding:15px 17px}.stat strong{display:block;font-size:24px;color:var(--navy)}.stat span{font-size:12px;color:var(--muted)}
+.dashboard-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0}
+.dashboard-link{min-height:110px;text-align:left;background:white;border:1px solid var(--line);border-radius:13px;padding:17px;color:var(--navy);cursor:pointer}
+.dashboard-link:hover{border-color:var(--blue);box-shadow:0 4px 14px #641b2e12}
+.dashboard-link strong,.dashboard-link span{display:block}.dashboard-link strong{font-size:16px;margin-bottom:5px}.dashboard-link span{font-size:12px;color:var(--muted)}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 16px}
 .tab{border:1px solid var(--line);background:white;color:var(--navy);border-radius:999px;padding:9px 15px;font-weight:650;cursor:pointer}
 .tab.active{background:var(--navy);color:white;border-color:var(--navy)}
@@ -100,10 +104,16 @@ details.form-section summary{padding:13px 15px;background:#fbf6f7;color:var(--na
 .product-thumb{width:64px;height:64px;object-fit:cover;border:1px solid var(--line);border-radius:8px;background:#fbf6f7}
 .product-image-preview{display:flex;align-items:center;gap:12px;margin-top:8px;color:var(--muted);font-size:12px}
 .product-image-preview img{width:100px;height:80px;object-fit:cover;border:1px solid var(--line);border-radius:8px;background:#fbf6f7}
+.image-preview-button{display:inline-flex;padding:0;border:0;border-radius:8px;background:transparent;cursor:zoom-in;vertical-align:middle}
+.image-preview-button:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.product-image-large{display:block;max-width:100%;max-height:78vh;object-fit:contain;margin:auto;border-radius:8px}
+.image-modal{width:min(1100px,100%);background:#fff}
+.image-modal .modal-head{background:#fff}
 @media(max-width:600px){.chart-row{grid-template-columns:95px minmax(50px,1fr) 90px;gap:7px}.chart-label,.chart-value{font-size:11px}}
 @media(max-width:900px){.layout,.project-grid{grid-template-columns:1fr}.cards,.group-grid{grid-template-columns:1fr}.product-board{grid-template-columns:repeat(2,minmax(0,1fr))}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:900px){.dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.stats{grid-template-columns:1fr 1fr}.toolbar select{width:100%}.form-grid,.inline-fields{grid-template-columns:1fr}.form-grid .wide{grid-column:auto}.detail-head h2{font-size:20px}header .header-inner{padding-right:0}header .header-credit{position:static;text-align:left;margin-bottom:12px}}
-@media(max-width:600px){.product-board,.detail-list{grid-template-columns:1fr}.detail-item.wide{grid-column:auto}}
+@media(max-width:600px){.product-board,.detail-list{grid-template-columns:1fr}.detail-item.wide{grid-column:auto}.dashboard-grid{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -116,20 +126,34 @@ details.form-section summary{padding:13px 15px;background:#fbf6f7;color:var(--na
  </div>
 </header>
 <main class="wrap">
- <section class="stats">
-  <div class="stat"><strong id="totalMaterials">0</strong><span>Products in database</span></div>
-  <div class="stat"><strong id="totalCategories">0</strong><span>Material groups</span></div>
-  <div class="stat"><strong id="totalBrands">0</strong><span>Brands / manufacturers</span></div>
-  <div class="stat"><strong id="scheduleBudget">IDR 0</strong><span>Preliminary schedule budget</span></div>
- </section>
  <nav class="tabs">
-  <button class="tab active" data-view="library">Material Library</button>
+  <button class="tab active" data-view="dashboard">Dashboard</button>
+  <button class="tab" data-view="library">Material Library</button>
   <button class="tab" data-view="project">Project Material Planner</button>
   <button class="tab" data-view="schedule">Material Schedule</button>
   <button class="tab" data-view="manage">Manage Database</button>
  </nav>
 
- <section class="view active" id="library">
+ <section class="view active" id="dashboard">
+  <div class="panel">
+   <h2>Library Dashboard</h2>
+   <p class="meta">Your material database at a glance. Choose a section to continue.</p>
+   <section class="stats">
+    <div class="stat"><strong id="totalMaterials">0</strong><span>Products in database</span></div>
+    <div class="stat"><strong id="totalCategories">0</strong><span>Material groups</span></div>
+    <div class="stat"><strong id="totalBrands">0</strong><span>Brands / manufacturers</span></div>
+    <div class="stat"><strong id="scheduleBudget">IDR 0</strong><span>Preliminary schedule budget</span></div>
+   </section>
+   <div class="dashboard-grid" aria-label="Dashboard navigation">
+    <button class="dashboard-link" type="button" data-dashboard-view="library"><strong>Material Library</strong><span>Browse, filter, and compare material references.</span></button>
+    <button class="dashboard-link" type="button" data-dashboard-view="project"><strong>Project Planner</strong><span>Build a material checklist for a project.</span></button>
+    <button class="dashboard-link" type="button" data-dashboard-view="schedule"><strong>Material Schedule</strong><span>Review quantities, rates, and budget.</span></button>
+    <button class="dashboard-link" type="button" data-dashboard-view="manage"><strong>Manage Database</strong><span>Edit groups, settings, and backups.</span></button>
+   </div>
+  </div>
+ </section>
+
+ <section class="view" id="library">
   <div id="groupListing">
    <div class="layout">
     <aside class="panel">
@@ -249,6 +273,11 @@ details.form-section summary{padding:13px 15px;background:#fbf6f7;color:var(--na
  <div class="modal-actions"><button type="button" class="btn secondary" data-close="productDetailsModal">Close</button></div>
 </div></div>
 
+<div class="modal-backdrop" id="imagePreviewModal"><div class="modal image-modal">
+ <div class="modal-head"><h2 id="imagePreviewTitle">Material image</h2><button class="small" data-close="imagePreviewModal" aria-label="Close image preview">✕ Close</button></div>
+ <img id="imagePreviewLarge" class="product-image-large" alt="">
+</div></div>
+
 <div class="modal-backdrop" id="productModal"><div class="modal">
  <div class="modal-head"><h2 id="productModalTitle">Add New Product</h2><button class="small" data-close="productModal">✕ Close</button></div>
  <form id="productForm"><input type="hidden" id="pId">
@@ -302,7 +331,9 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const uid=prefix=>prefix+"-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,7).toUpperCase();
 const money=n=>"IDR "+Number(n||0).toLocaleString("id-ID",{maximumFractionDigits:2});
 function safeImageUrl(value){try{const url=new URL(String(value||""));return["http:","https:"].includes(url.protocol)?url.href:""}catch{return""}}
-function renderProductImagePreview(){const url=safeImageUrl($("pImageUrl").value);$("productImagePreview").innerHTML=url?`<img src="${esc(url)}" alt="Product image preview"><span>Image preview</span>`:"<span>Image preview will appear here.</span>"}
+function imagePreviewControl(url,alt){return `<button type="button" class="image-preview-button" data-image-preview data-image-url="${esc(url)}" data-image-alt="${esc(alt)}" aria-label="View larger image: ${esc(alt)}"><img class="product-thumb" src="${esc(url)}" alt="${esc(alt)}" loading="lazy"></button>`}
+function openImagePreview(url,alt){$("imagePreviewTitle").textContent=alt||"Material image";$("imagePreviewLarge").src=url;$("imagePreviewLarge").alt=alt||"Material image";openModal("imagePreviewModal")}
+function renderProductImagePreview(){const url=safeImageUrl($("pImageUrl").value);$("productImagePreview").innerHTML=url?`${imagePreviewControl(url,"Product image preview")}<span>Click image to enlarge</span>`:"<span>Image preview will appear here.</span>"}
 function renderHeader(){
  db.header={...defaultHeader,...(db.header||{})};
  $("libraryHeaderTitle").textContent=db.header.title;
@@ -334,6 +365,10 @@ function categoryLabel(c){return catCode(c)+" · "+c}
 function makeProductCode(groupId=currentGroupId){const group=db.groups.find(g=>g.id===groupId),prefix=(group?.code||"PRD")+"-";const numbers=db.products.map(p=>{const match=String(p.code||"").match(new RegExp("^"+prefix.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(\\d+)$"));return match?Number(match[1]):0});return prefix+String(Math.max(0,...numbers)+1).padStart(3,"0")}
 function setView(view){document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.view===view));document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id===view))}
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>setView(b.dataset.view)));
+document.querySelectorAll("[data-dashboard-view]").forEach(b=>b.addEventListener("click",()=>setView(b.dataset.dashboardView)));
+document.addEventListener("click",e=>{const button=e.target.closest("[data-image-preview]");if(button)openImagePreview(button.dataset.imageUrl,button.dataset.imageAlt)});
+$("imagePreviewModal").addEventListener("click",e=>{if(e.target===$("imagePreviewModal"))closeModal("imagePreviewModal")});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("imagePreviewModal").classList.contains("open"))closeModal("imagePreviewModal")});
 function updateStats(){$("totalMaterials").textContent=db.products.length;$("totalCategories").textContent=db.groups.length;$("totalBrands").textContent=new Set(db.products.map(p=>p.brand).filter(Boolean)).size;const total=db.schedule.reduce((s,x)=>s+(Number(x.qty)||0)*(Number(x.price)||0),0);$("scheduleBudget").textContent=money(total);$("databaseOverview").innerHTML=`${db.groups.length} material groups<br>${db.products.length} product records<br>${db.schedule.length} scheduled project items<br>Storage: ${idb?"IndexedDB":"localStorage fallback"}`}
 function fillFilter(id,values,first){const sel=$(id),v=sel.value;sel.innerHTML=`<option value="">${first}</option>`+[...new Set(values.filter(Boolean))].sort().map(x=>`<option>${esc(x)}</option>`).join("");sel.value=v}
 function showGroupList(){currentGroupId=null;$("groupListing").hidden=false;$("groupDetail").hidden=true;renderGroups()}
@@ -353,13 +388,13 @@ function productActionButtons(p){const actions=[
 function viewProductDetails(id){const p=db.products.find(x=>x.id===id);if(!p)return;const fields=[["Internal code",p.code],["Brand / manufacturer",p.brand],["Product name",p.name],["SKU",p.sku],["Series / model",p.model],["Product type",p.type],["Country of origin",p.origin],["Material composition",p.composition],["Dimensions / size",p.dimensions],["Thickness",p.thickness],["Weight",p.weight],["Colour / finish",p.finish],["Surface texture",p.texture],["Technical performance",p.performance],["Warranty",p.warranty],["Certification / standards",p.certification],["Installation requirements",p.installation],["Application / recommended location",p.application],["Unit",String(p.unit||"").toUpperCase()],["Library price",p.price!==""&&p.price!=null?money(p.price):""],["Price date",p.priceDate],["Supplier / distributor",p.supplier],["Supplier location",p.supplierLocation],["Procurement notes",p.procurementNotes],["Additional notes",p.notes]];
  const image=safeImageUrl(p.imageUrl),url=safeImageUrl(p.url),datasheet=safeImageUrl(p.datasheet);
  $("productDetailsTitle").textContent=p.name||"Material details";
- $("productDetailsContent").innerHTML=`${image?`<img class="product-thumb" src="${esc(image)}" alt="${esc(p.name||"Product")} preview" loading="lazy">`:""}<div class="detail-list" style="margin-top:12px">${fields.filter(([,value])=>String(value??"").trim()).map(([label,value])=>`<div class="detail-item"><strong>${esc(label)}</strong><div>${esc(value)}</div></div>`).join("")}${url?`<div class="detail-item"><strong>Official product page</strong><div><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">Open manufacturer page</a></div></div>`:""}${datasheet?`<div class="detail-item"><strong>Catalogue / datasheet</strong><div><a href="${esc(datasheet)}" target="_blank" rel="noopener noreferrer">Open datasheet</a></div></div>`:""}</div>`;
+ $("productDetailsContent").innerHTML=`${image?imagePreviewControl(image,(p.name||"Product")+" image"):""}<div class="detail-list" style="margin-top:12px">${fields.filter(([,value])=>String(value??"").trim()).map(([label,value])=>`<div class="detail-item"><strong>${esc(label)}</strong><div>${esc(value)}</div></div>`).join("")}${url?`<div class="detail-item"><strong>Official product page</strong><div><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">Open manufacturer page</a></div></div>`:""}${datasheet?`<div class="detail-item"><strong>Catalogue / datasheet</strong><div><a href="${esc(datasheet)}" target="_blank" rel="noopener noreferrer">Open datasheet</a></div></div>`:""}</div>`;
  openModal("productDetailsModal")}
 function renderProducts(){const ps=db.products.filter(p=>p.groupId===currentGroupId);fillFilter("productBrand",ps.map(p=>p.brand),"All brands");fillFilter("productType",ps.map(p=>p.type),"All product types");fillFilter("productUnit",ps.map(p=>String(p.unit||"").toUpperCase()),"All units");const q=$("productSearch").value.toLowerCase(),minPrice=$("productMinPrice").value===""?null:Number($("productMinPrice").value),maxPrice=$("productMaxPrice").value===""?null:Number($("productMaxPrice").value);const arr=ps.filter(p=>{const price=Number(p.price);return(!q||Object.values(p).join(" ").toLowerCase().includes(q))&&(!$("productBrand").value||p.brand===$("productBrand").value)&&(!$("productType").value||p.type===$("productType").value)&&(!$("productUnit").value||String(p.unit||"").toUpperCase()===$("productUnit").value)&&(minPrice===null||(p.price!==""&&p.price!=null&&price>=minPrice))&&(maxPrice===null||(p.price!==""&&p.price!=null&&price<=maxPrice))});arr.sort((a,b)=>String(a.code||"").localeCompare(String(b.code||""),undefined,{numeric:true,sensitivity:"base"}));$("productCount").textContent=arr.length+" of "+ps.length+" product(s)";
  $("detailMeta").textContent=`${db.groups.find(g=>g.id===currentGroupId)?.code||""} · ${ps.length} product(s)`;
  $("productListView").hidden=productView!=="list";$("productBoardView").hidden=productView!=="board";
- $("productRows").innerHTML=arr.length?arr.map(p=>{const image=safeImageUrl(p.imageUrl);return `<tr><td><b>${esc(p.code)}</b></td><td>${image?`<img class="product-thumb" src="${esc(image)}" alt="${esc(p.name||"Product")} preview" loading="lazy"><br>`:""}<b>${esc(p.name||"Untitled product")}</b><br>${esc(p.brand||"Brand not entered")}${p.legacy?'<br><span class="small-muted">Legacy starter reference · verify</span>':""}</td><td>${esc(p.sku)}<br>${esc(p.model)}</td><td>${esc(p.type)}</td><td>${esc([p.composition,p.dimensions,p.thickness,p.performance].filter(Boolean).join(" · ")||p.notes||"Not specified")}</td><td>${esc(String(p.unit||"").toUpperCase())}</td><td>${p.price!==""&&p.price!=null?money(p.price):"—"}</td><td>${productActionButtons(p)}</td></tr>`}).join(""):`<tr><td colspan="8" class="empty">No products match these filters. Clear filters or add a product reference.</td></tr>`;
- $("productBoardView").innerHTML=arr.length?arr.map(p=>{const image=safeImageUrl(p.imageUrl);return `<article class="material"><div class="material-top"><span class="code">${esc(p.code)}</span>${p.legacy?'<span class="badge">Legacy · verify</span>':""}</div>${image?`<img class="product-thumb" src="${esc(image)}" alt="${esc(p.name||"Product")} preview" loading="lazy">`:""}<h3>${esc(p.name||"Untitled product")}</h3><div class="meta">${esc(p.brand||"Brand not entered")}${p.sku?` · ${esc(p.sku)}`:""}</div><div class="tags">${p.type?`<span class="tag">${esc(p.type)}</span>`:""}${p.unit?`<span class="tag">${esc(String(p.unit).toUpperCase())}</span>`:""}</div><div class="spec"><b>Technical summary:</b> ${esc([p.composition,p.dimensions,p.thickness,p.performance].filter(Boolean).join(" · ")||p.notes||"Not specified")}</div><div class="meta">${p.price!==""&&p.price!=null?money(p.price):"Price not entered"}</div>${productActionButtons(p)}</article>`}).join(""):'<div class="empty">No products match these filters. Clear filters or add a product reference.</div>';
+ $("productRows").innerHTML=arr.length?arr.map(p=>{const image=safeImageUrl(p.imageUrl);return `<tr><td><b>${esc(p.code)}</b></td><td>${image?`${imagePreviewControl(image,(p.name||"Product")+" preview")}<br>`:""}<b>${esc(p.name||"Untitled product")}</b><br>${esc(p.brand||"Brand not entered")}${p.legacy?'<br><span class="small-muted">Legacy starter reference · verify</span>':""}</td><td>${esc(p.sku)}<br>${esc(p.model)}</td><td>${esc(p.type)}</td><td>${esc([p.composition,p.dimensions,p.thickness,p.performance].filter(Boolean).join(" · ")||p.notes||"Not specified")}</td><td>${esc(String(p.unit||"").toUpperCase())}</td><td>${p.price!==""&&p.price!=null?money(p.price):"—"}</td><td>${productActionButtons(p)}</td></tr>`}).join(""):`<tr><td colspan="8" class="empty">No products match these filters. Clear filters or add a product reference.</td></tr>`;
+ $("productBoardView").innerHTML=arr.length?arr.map(p=>{const image=safeImageUrl(p.imageUrl);return `<article class="material"><div class="material-top"><span class="code">${esc(p.code)}</span>${p.legacy?'<span class="badge">Legacy · verify</span>':""}</div>${image?imagePreviewControl(image,(p.name||"Product")+" preview"):""}<h3>${esc(p.name||"Untitled product")}</h3><div class="meta">${esc(p.brand||"Brand not entered")}${p.sku?` · ${esc(p.sku)}`:""}</div><div class="tags">${p.type?`<span class="tag">${esc(p.type)}</span>`:""}${p.unit?`<span class="tag">${esc(String(p.unit).toUpperCase())}</span>`:""}</div><div class="spec"><b>Technical summary:</b> ${esc([p.composition,p.dimensions,p.thickness,p.performance].filter(Boolean).join(" · ")||p.notes||"Not specified")}</div><div class="meta">${p.price!==""&&p.price!=null?money(p.price):"Price not entered"}</div>${productActionButtons(p)}</article>`}).join(""):'<div class="empty">No products match these filters. Clear filters or add a product reference.</div>';
  updateStats()}
 function openModal(id){$(id).classList.add("open")}function closeModal(id){$(id).classList.remove("open")}
 document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>closeModal(b.dataset.close)));
